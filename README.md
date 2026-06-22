@@ -1,0 +1,109 @@
+# SkyCast AI 🌤️
+
+SkyCast AI is a full-stack weather forecasting web application built using React.js, Node.js, Express.js, and OpenWeather API.
+It allows users to search for any city and get real-time weather information including temperature, humidity, and weather conditions.
+
+## Features
+
+* 🌍 Search weather by city name
+* 🌡️ Real-time temperature updates
+* 💧 Humidity information
+* ☁️ Weather condition display
+* ⚡ Fast and responsive UI
+* 🔗 API integration with OpenWeather
+
+## Tech Stack
+
+### Frontend
+
+* React.js
+* HTML
+* CSS
+* Axios
+
+### Backend
+
+* Node.js
+* Express.js
+* CORS
+
+### API
+
+* OpenWeather API
+
+## Project Structure
+
+```bash
+SkyCast-AI/
+│
+├── backend/
+│   ├── server.js
+│   ├── package.json
+│
+├── frontend/
+│   ├── src/
+│   │   ├── App.js
+│   │   ├── index.js
+│   │
+│   ├── public/
+│   ├── package.json
+│
+├── README.md
+```
+
+## Installation & Setup
+
+### Clone Repository
+
+```bash
+git clone https://github.com/siriyeripilli/SkyCast-AI.git
+```
+
+### Backend Setup
+
+```bash
+cd backend
+npm install
+node server.js
+```
+
+### Frontend Setup
+
+```bash
+cd frontend
+npm install
+npm start
+```
+
+## API Endpoint
+
+```bash
+GET /weather/:city
+```
+
+Example:
+
+```bash
+http://localhost:5000/weather/hyderabad
+```
+
+## Output
+
+The application displays:
+
+* City Name
+* Temperature
+* Weather Description
+* Humidity
+
+## Future Enhancements
+
+* 🌙 Dark Mode
+* 📍 Current Location Weather
+* 📅 5-Day Forecast
+* 🎨 Improved UI Design
+* 📱 Mobile Responsive Layout
+
+## Author
+
+Developed by Siri Yeripilli
