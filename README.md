@@ -91,6 +91,8 @@ http://localhost:5000/weather/hyderabad
 
 The application displays:
 
+<img width="1327" height="921" alt="Screenshot 2026-06-22 144022" src="https://github.com/user-attachments/assets/31dc1f90-348f-4f7a-ac90-df3d98182f08" />
+
 * City Name
 * Temperature
 * Weather Description
