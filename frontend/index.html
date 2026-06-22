@@ -1,0 +1,1085 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+
+    <meta charset="UTF-8">
+
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0">
+
+    <title>SkyCast AI Weather Dashboard</title>
+
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+    <link rel="stylesheet"
+    href="https://unpkg.com/leaflet/dist/leaflet.css"/>
+
+    <script src=
+    "https://unpkg.com/leaflet/dist/leaflet.js">
+    </script>
+
+    <style>
+
+        *{
+            margin:0;
+            padding:0;
+            box-sizing:border-box;
+            font-family:Arial, Helvetica, sans-serif;
+        }
+
+        body{
+
+            min-height:100vh;
+
+            background:
+            linear-gradient(135deg,#00c6ff,#0072ff);
+
+            background-size:400% 400%;
+
+            animation:bgAnimation 15s ease infinite;
+
+            padding:20px;
+
+            overflow-x:hidden;
+
+            transition:0.5s;
+        }
+
+        @keyframes bgAnimation{
+
+            0%{
+                background-position:0% 50%;
+            }
+
+            50%{
+                background-position:100% 50%;
+            }
+
+            100%{
+                background-position:0% 50%;
+            }
+        }
+
+        .dashboard{
+
+            display:grid;
+
+            grid-template-columns:320px 1fr;
+
+            gap:20px;
+
+            max-width:1600px;
+
+            margin:auto;
+
+            animation:fadeIn 1s ease;
+        }
+
+        @keyframes fadeIn{
+
+            from{
+
+                opacity:0;
+                transform:translateY(20px);
+            }
+
+            to{
+
+                opacity:1;
+                transform:translateY(0);
+            }
+        }
+
+        .left-panel,
+        .right-panel{
+
+            background:
+            rgba(255,255,255,0.12);
+
+            backdrop-filter:blur(18px);
+
+            border-radius:30px;
+
+            padding:25px;
+
+            color:white;
+
+            border:
+            1px solid rgba(255,255,255,0.2);
+
+            box-shadow:
+            0 8px 32px rgba(0,0,0,0.18);
+        }
+
+        h1{
+
+            text-align:center;
+
+            font-size:38px;
+
+            margin-bottom:10px;
+        }
+
+        #date{
+
+            text-align:center;
+
+            margin-bottom:20px;
+
+            opacity:0.9;
+        }
+
+        .status-card{
+
+            background:
+            rgba(255,255,255,0.1);
+
+            padding:15px;
+
+            border-radius:18px;
+
+            text-align:center;
+
+            margin-bottom:20px;
+
+            font-size:20px;
+
+            font-weight:bold;
+        }
+
+        .top-buttons{
+
+            display:grid;
+
+            grid-template-columns:1fr 1fr;
+
+            gap:10px;
+
+            margin-bottom:15px;
+        }
+
+        button{
+
+            padding:12px;
+
+            border:none;
+
+            border-radius:14px;
+
+            background:#ff9800;
+
+            color:white;
+
+            cursor:pointer;
+
+            font-weight:bold;
+
+            transition:0.3s;
+        }
+
+        button:hover{
+
+            transform:scale(1.05);
+
+            background:#ff7700;
+        }
+
+        .search-box{
+
+            display:flex;
+
+            gap:10px;
+
+            margin-bottom:25px;
+        }
+
+        input{
+
+            flex:1;
+
+            padding:14px;
+
+            border:none;
+
+            border-radius:14px;
+
+            outline:none;
+
+            font-size:16px;
+        }
+
+        .weather-icon{
+
+            display:flex;
+
+            justify-content:center;
+
+            margin:20px 0;
+        }
+
+        .weather-icon img{
+
+            width:120px;
+
+            animation:float 3s ease-in-out infinite;
+        }
+
+        @keyframes float{
+
+            0%{
+                transform:translateY(0);
+            }
+
+            50%{
+                transform:translateY(-10px);
+            }
+
+            100%{
+                transform:translateY(0);
+            }
+        }
+
+        .temp{
+
+            text-align:center;
+
+            font-size:55px;
+
+            font-weight:bold;
+        }
+
+        .description{
+
+            text-align:center;
+
+            margin-bottom:25px;
+
+            font-size:22px;
+
+            text-transform:capitalize;
+        }
+
+        .details{
+
+            display:grid;
+
+            gap:15px;
+        }
+
+        .detail-card{
+
+            background:
+            rgba(255,255,255,0.08);
+
+            padding:15px;
+
+            border-radius:18px;
+
+            display:flex;
+
+            justify-content:space-between;
+
+            font-size:17px;
+
+            transition:0.3s;
+        }
+
+        .detail-card:hover{
+
+            transform:translateY(-3px);
+
+            box-shadow:
+            0 8px 25px rgba(255,255,255,0.15);
+        }
+
+        .section-title{
+
+            margin-bottom:15px;
+
+            font-size:24px;
+        }
+
+        .chart-container{
+
+            background:white;
+
+            border-radius:25px;
+
+            padding:20px;
+
+            height:420px;
+
+            margin-bottom:25px;
+        }
+
+        canvas{
+
+            max-height:350px !important;
+        }
+
+        .extra-info{
+
+            display:grid;
+
+            grid-template-columns:1fr 1fr;
+
+            gap:20px;
+
+            margin-bottom:25px;
+        }
+
+        .info-card{
+
+            background:
+            rgba(255,255,255,0.08);
+
+            padding:25px;
+
+            border-radius:22px;
+
+            text-align:center;
+
+            transition:0.3s;
+        }
+
+        .info-card:hover{
+
+            transform:translateY(-5px);
+
+            box-shadow:
+            0 8px 25px rgba(255,255,255,0.15);
+        }
+
+        .forecast{
+
+            display:grid;
+
+            grid-template-columns:
+            repeat(5,1fr);
+
+            gap:15px;
+
+            margin-bottom:25px;
+        }
+
+        .forecast-card{
+
+            background:
+            rgba(255,255,255,0.12);
+
+            backdrop-filter:blur(12px);
+
+            padding:20px;
+
+            border-radius:22px;
+
+            text-align:center;
+
+            transition:0.3s;
+        }
+
+        .forecast-card:hover{
+
+            transform:translateY(-5px);
+        }
+
+        #map{
+
+            height:400px;
+
+            border-radius:25px;
+
+            margin-top:20px;
+        }
+
+        .saved-cities{
+
+            margin-top:20px;
+        }
+
+        .city-chip{
+
+            display:inline-block;
+
+            padding:8px 15px;
+
+            background:
+            rgba(255,255,255,0.2);
+
+            border-radius:20px;
+
+            margin:5px;
+
+            cursor:pointer;
+        }
+
+        .footer{
+
+            text-align:center;
+
+            margin-top:20px;
+
+            opacity:0.8;
+        }
+
+        .loader{
+
+            width:55px;
+            height:55px;
+
+            border:5px solid white;
+
+            border-top:5px solid transparent;
+
+            border-radius:50%;
+
+            animation:spin 1s linear infinite;
+
+            margin:30px auto;
+        }
+
+        @keyframes spin{
+
+            100%{
+                transform:rotate(360deg);
+            }
+        }
+
+        .dark{
+
+            background:#111;
+        }
+
+        .dark .left-panel,
+        .dark .right-panel{
+
+            background:
+            rgba(0,0,0,0.5);
+        }
+
+        @media(max-width:1100px){
+
+            .dashboard{
+
+                grid-template-columns:1fr;
+            }
+
+            .forecast{
+
+                grid-template-columns:1fr 1fr;
+            }
+        }
+
+        @media(max-width:650px){
+
+            .search-box{
+
+                flex-direction:column;
+            }
+
+            .top-buttons{
+
+                grid-template-columns:1fr;
+            }
+
+            .extra-info{
+
+                grid-template-columns:1fr;
+            }
+
+            .forecast{
+
+                grid-template-columns:1fr;
+            }
+        }
+
+    </style>
+
+</head>
+
+<body>
+
+    <div class="dashboard">
+
+        <div class="left-panel">
+
+            <h1>🌤 SkyCast AI</h1>
+
+            <p id="date"></p>
+
+            <div class="status-card"
+                 id="statusCard">
+
+                Live Weather Dashboard 🌍
+
+            </div>
+
+            <div class="top-buttons">
+
+                <button onclick="toggleMode()">
+                    🌙 Mode
+                </button>
+
+                <button onclick="getLocationWeather()">
+                    📍 Location
+                </button>
+
+                <button onclick="startVoice()">
+                    🎤 Voice
+                </button>
+
+                <button onclick="saveCity()">
+                    ❤️ Save
+                </button>
+
+            </div>
+
+            <div class="search-box">
+
+                <input type="text"
+                       id="city"
+                       placeholder="Enter city">
+
+                <button onclick="getWeather()">
+                    Search
+                </button>
+
+            </div>
+
+            <div id="result"></div>
+
+            <div class="saved-cities">
+
+                <h3>Saved Cities</h3>
+
+                <div id="savedCities"></div>
+
+            </div>
+
+        </div>
+
+        <div class="right-panel">
+
+            <h2 class="section-title">
+                📊 Weather Analytics
+            </h2>
+
+            <div class="chart-container">
+
+                <canvas id="weatherChart"></canvas>
+
+            </div>
+
+            <div class="extra-info">
+
+                <div class="info-card">
+
+                    <h2>🌅</h2>
+
+                    <h3>Sunrise</h3>
+
+                    <p id="sunrise">--</p>
+
+                </div>
+
+                <div class="info-card">
+
+                    <h2>🌇</h2>
+
+                    <h3>Sunset</h3>
+
+                    <p id="sunset">--</p>
+
+                </div>
+
+                <div class="info-card">
+
+                    <h2>💨</h2>
+
+                    <h3>Wind</h3>
+
+                    <p id="wind">--</p>
+
+                </div>
+
+                <div class="info-card">
+
+                    <h2>💧</h2>
+
+                    <h3>Humidity</h3>
+
+                    <p id="humidity">--</p>
+
+                </div>
+
+                <div class="info-card">
+
+                    <h2>🌫</h2>
+
+                    <h3>AQI</h3>
+
+                    <p id="aqi">--</p>
+
+                </div>
+
+                <div class="info-card">
+
+                    <h2>👁</h2>
+
+                    <h3>Visibility</h3>
+
+                    <p id="visibility">--</p>
+
+                </div>
+
+            </div>
+
+            <h2 class="section-title">
+                📅 5-Day Forecast
+            </h2>
+
+            <div class="forecast"
+                 id="forecast"></div>
+
+            <h2 class="section-title">
+                🗺 Weather Map
+            </h2>
+
+            <div id="map"></div>
+
+            <p class="footer">
+                Powered by OpenWeather API
+            </p>
+
+        </div>
+
+    </div>
+
+    <script>
+
+        const API_KEY = "0981d843203d59d0700c9e0bf5dd3e59";
+
+        setInterval(() => {
+
+            document.getElementById("date")
+            .innerHTML =
+            new Date().toLocaleString();
+
+        }, 1000);
+
+        let chart;
+
+        const map =
+        L.map('map')
+        .setView([20.5937,78.9629],5);
+
+        L.tileLayer(
+        'https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png'
+        ).addTo(map);
+
+        let marker;
+
+        async function getWeather(cityName){
+
+            const city =
+            cityName ||
+            document.getElementById("city").value;
+
+            if(city === ""){
+
+                alert("Enter city");
+
+                return;
+            }
+
+            document.getElementById("result")
+            .innerHTML =
+            `<div class="loader"></div>`;
+
+            try{
+
+                const response =
+                await fetch(
+                `http://localhost:5000/weather/${city}`
+                );
+
+                const data =
+                await response.json();
+
+                updateWeatherUI(data);
+
+                createChart(data);
+
+                getForecast(city);
+
+                getAQI(
+                    data.coord.lat,
+                    data.coord.lon
+                );
+
+                updateMap(
+                    data.coord.lat,
+                    data.coord.lon,
+                    data.name
+                );
+
+            }
+
+            catch(error){
+
+                document.getElementById("result")
+                .innerHTML =
+                "<h2>Error fetching weather</h2>";
+            }
+        }
+
+        function updateWeatherUI(data){
+
+            const icon =
+            data.weather[0].icon;
+
+            document.getElementById("result")
+            .innerHTML =
+
+            `
+            <h2 style="text-align:center;">
+                ☁ ${data.name}
+            </h2>
+
+            <div class="weather-icon">
+
+                <img src=
+                "https://openweathermap.org/img/wn/${icon}@2x.png">
+
+            </div>
+
+            <p class="temp">
+                ${data.main.temp}°C
+            </p>
+
+            <p class="description">
+                ${data.weather[0].description}
+            </p>
+
+            <div class="details">
+
+                <div class="detail-card">
+
+                    <span>🌡 Feels Like</span>
+
+                    <span>
+                    ${data.main.feels_like}°C
+                    </span>
+
+                </div>
+
+                <div class="detail-card">
+
+                    <span>🔽 Pressure</span>
+
+                    <span>
+                    ${data.main.pressure} hPa
+                    </span>
+
+                </div>
+
+            </div>
+            `;
+
+            document.getElementById("sunrise")
+            .innerHTML =
+            new Date(data.sys.sunrise * 1000)
+            .toLocaleTimeString();
+
+            document.getElementById("sunset")
+            .innerHTML =
+            new Date(data.sys.sunset * 1000)
+            .toLocaleTimeString();
+
+            document.getElementById("wind")
+            .innerHTML =
+            data.wind.speed + " m/s";
+
+            document.getElementById("humidity")
+            .innerHTML =
+            data.main.humidity + "%";
+
+            document.getElementById("visibility")
+            .innerHTML =
+            data.visibility / 1000 + " km";
+        }
+
+        async function getForecast(city){
+
+            const response =
+            await fetch(
+            `https://api.openweathermap.org/data/2.5/forecast?q=${city}&appid=${API_KEY}&units=metric`
+            );
+
+            const data =
+            await response.json();
+
+            let forecastHTML = "";
+
+            for(let i = 0; i < 5; i++){
+
+                const item =
+                data.list[i * 8];
+
+                forecastHTML += `
+
+                <div class="forecast-card">
+
+                    <h3>
+                    ${new Date(item.dt_txt)
+                    .toLocaleDateString(
+                        'en-US',
+                        {
+                            weekday:'short'
+                        }
+                    )}
+                    </h3>
+
+                    <p>
+                    ${item.weather[0].main}
+                    </p>
+
+                    <p>
+                    ${item.main.temp}°C
+                    </p>
+
+                </div>
+                `;
+            }
+
+            document.getElementById("forecast")
+            .innerHTML =
+            forecastHTML;
+        }
+
+        async function getAQI(lat, lon){
+
+            const response =
+            await fetch(
+            `https://api.openweathermap.org/data/2.5/air_pollution?lat=${lat}&lon=${lon}&appid=${API_KEY}`
+            );
+
+            const data =
+            await response.json();
+
+            const aqi =
+            data.list[0].main.aqi;
+
+            let quality = "";
+
+            if(aqi === 1){
+
+                quality = "Good";
+            }
+
+            else if(aqi === 2){
+
+                quality = "Fair";
+            }
+
+            else if(aqi === 3){
+
+                quality = "Moderate";
+            }
+
+            else{
+
+                quality = "Poor";
+            }
+
+            document.getElementById("aqi")
+            .innerHTML =
+            quality;
+        }
+
+        function createChart(data){
+
+            const ctx =
+            document.getElementById("weatherChart");
+
+            if(chart){
+
+                chart.destroy();
+            }
+
+            chart =
+            new Chart(ctx, {
+
+                type:'line',
+
+                data:{
+
+                    labels:[
+                        'Temp',
+                        'Humidity',
+                        'Feels Like',
+                        'Wind'
+                    ],
+
+                    datasets:[{
+
+                        label:'Weather Data',
+
+                        data:[
+
+                            data.main.temp,
+
+                            data.main.humidity,
+
+                            data.main.feels_like,
+
+                            data.wind.speed
+                        ],
+
+                        fill:true,
+
+                        tension:0.4,
+
+                        borderWidth:3
+                    }]
+                },
+
+                options:{
+
+                    responsive:true,
+
+                    plugins:{
+
+                        legend:{
+                            display:false
+                        }
+                    }
+                }
+            });
+        }
+
+        function toggleMode(){
+
+            document.body.classList.toggle("dark");
+        }
+
+        function startVoice(){
+
+            const recognition =
+            new webkitSpeechRecognition();
+
+            recognition.onresult =
+            function(event){
+
+                const city =
+                event.results[0][0].transcript;
+
+                document.getElementById("city").value =
+                city;
+
+                getWeather();
+            }
+
+            recognition.start();
+        }
+
+        function getLocationWeather(){
+
+            navigator.geolocation
+            .getCurrentPosition(async(position)=>{
+
+                const lat =
+                position.coords.latitude;
+
+                const lon =
+                position.coords.longitude;
+
+                const response =
+                await fetch(
+                `https://api.openweathermap.org/data/2.5/weather?lat=${lat}&lon=${lon}&appid=${API_KEY}&units=metric`
+                );
+
+                const data =
+                await response.json();
+
+                getWeather(data.name);
+
+            });
+        }
+
+        function updateMap(lat, lon, city){
+
+            map.setView([lat, lon], 8);
+
+            if(marker){
+
+                map.removeLayer(marker);
+            }
+
+            marker =
+            L.marker([lat, lon])
+            .addTo(map)
+            .bindPopup(city)
+            .openPopup();
+        }
+
+        function saveCity(){
+
+            const city =
+            document.getElementById("city").value;
+
+            if(city === "") return;
+
+            let cities =
+            JSON.parse(
+                localStorage.getItem("cities")
+            ) || [];
+
+            if(!cities.includes(city)){
+
+                cities.push(city);
+
+                localStorage.setItem(
+                    "cities",
+                    JSON.stringify(cities)
+                );
+
+                loadSavedCities();
+            }
+        }
+
+        function loadSavedCities(){
+
+            let cities =
+            JSON.parse(
+                localStorage.getItem("cities")
+            ) || [];
+
+            let html = "";
+
+            cities.forEach(city => {
+
+                html += `
+
+                <span class="city-chip"
+                onclick="getWeather('${city}')">
+
+                    ${city}
+
+                </span>
+                `;
+            });
+
+            document.getElementById("savedCities")
+            .innerHTML =
+            html;
+        }
+
+        loadSavedCities();
+
+    </script>
+
+</body>
+
+</html>
