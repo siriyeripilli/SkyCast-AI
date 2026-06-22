@@ -84,7 +84,7 @@ GET /weather/:city
 Example:
 
 ```bash
-http://localhost:5000/weather/hyderabad
+http://localhost:5000/weather/andhra pradesh
 ```
 
 ## Output
